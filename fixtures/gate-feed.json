@@ -1,0 +1,47 @@
+{
+  "feed": "gate-feed",
+  "rows": [
+    {
+      "id": "jia-team",
+      "base": "depot",
+      "capacity": 2,
+      "edges": [
+        {"from": "depot", "to": "north-gate", "seconds": 20},
+        {"from": "north-gate", "to": "kitchen", "seconds": 60},
+        {"from": "kitchen", "to": "hall", "seconds": 40},
+        {"from": "hall", "to": "tower", "seconds": 50},
+        {"from": "kitchen", "to": "tower", "seconds": 160}
+      ],
+      "from_at": 1796680500,
+      "until_at": 1796683600
+    },
+    {
+      "id": "yi-team",
+      "base": "depot",
+      "capacity": 2,
+      "edges": [
+        {"from": "depot", "to": "north-gate", "seconds": 20},
+        {"from": "north-gate", "to": "kitchen", "seconds": 60},
+        {"from": "kitchen", "to": "hall", "seconds": 40},
+        {"from": "hall", "to": "tower", "seconds": 50},
+        {"from": "kitchen", "to": "tower", "seconds": 160}
+      ],
+      "from_at": 1796680500,
+      "until_at": 1796683600
+    },
+    {
+      "id": "bing-team",
+      "base": "depot",
+      "capacity": 2,
+      "edges": [
+        {"from": "depot", "to": "north-gate", "seconds": 20},
+        {"from": "north-gate", "to": "kitchen", "seconds": 60},
+        {"from": "kitchen", "to": "hall", "seconds": 40},
+        {"from": "hall", "to": "tower", "seconds": 50},
+        {"from": "kitchen", "to": "tower", "seconds": 160}
+      ],
+      "from_at": 1796680500,
+      "until_at": 1796683600
+    }
+  ]
+}

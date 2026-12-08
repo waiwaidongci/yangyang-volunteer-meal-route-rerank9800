@@ -1,0 +1,326 @@
+[
+  {
+    "action": "stage-meal-shifts",
+    "data": {
+      "feed": "gate-feed",
+      "rows": [
+        {
+          "id": "jia-team",
+          "base": "depot",
+          "capacity": 2,
+          "edges": [
+            {"from": "depot", "to": "north-gate", "seconds": 20},
+            {"from": "north-gate", "to": "kitchen", "seconds": 60},
+            {"from": "kitchen", "to": "hall", "seconds": 40},
+            {"from": "hall", "to": "tower", "seconds": 50},
+            {"from": "kitchen", "to": "tower", "seconds": 160}
+          ],
+          "from_at": 1796680500,
+          "until_at": 1796683600
+        },
+        {
+          "id": "yi-team",
+          "base": "depot",
+          "capacity": 2,
+          "edges": [
+            {"from": "depot", "to": "north-gate", "seconds": 20},
+            {"from": "north-gate", "to": "kitchen", "seconds": 60},
+            {"from": "kitchen", "to": "hall", "seconds": 40},
+            {"from": "hall", "to": "tower", "seconds": 50},
+            {"from": "kitchen", "to": "tower", "seconds": 160}
+          ],
+          "from_at": 1796680500,
+          "until_at": 1796683600
+        },
+        {
+          "id": "bing-team",
+          "base": "depot",
+          "capacity": 2,
+          "edges": [
+            {"from": "depot", "to": "north-gate", "seconds": 20},
+            {"from": "north-gate", "to": "kitchen", "seconds": 60},
+            {"from": "kitchen", "to": "hall", "seconds": 40},
+            {"from": "hall", "to": "tower", "seconds": 50},
+            {"from": "kitchen", "to": "tower", "seconds": 160}
+          ],
+          "from_at": 1796680500,
+          "until_at": 1796683600
+        }
+      ]
+    },
+    "expect": {"accepted": 3}
+  },
+  {
+    "action": "publish-meal-route-network",
+    "data": {"feed": "gate-feed", "expected_version": 0, "reason": "甲队北门基线来源版本"},
+    "expect": {"version": 1}
+  },
+  {
+    "action": "submit-route-revision",
+    "data": {
+      "revision_id": "rev-survey-jia",
+      "base_version": 1,
+      "submitted_by": "disp-lin",
+      "reason": "踏勘记下甲队改走东门，提交改线增量",
+      "submitted_at": 1796680100,
+      "items": [
+        {
+          "record_id": "rec-survey-east",
+          "crew": "jia-team",
+          "change": "reroute",
+          "route_label": "东门",
+          "origin": "field-survey",
+          "signed_by": "shift-zhao",
+          "signed_at": 1796680090,
+          "note": "东门路口通行已确认",
+          "route": {
+            "edges": [
+              {"from": "depot", "to": "east-gate", "seconds": 15},
+              {"from": "east-gate", "to": "kitchen", "seconds": 25},
+              {"from": "kitchen", "to": "hall", "seconds": 40},
+              {"from": "hall", "to": "tower", "seconds": 50},
+              {"from": "kitchen", "to": "tower", "seconds": 160}
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {"status": "staged", "base_version": 1, "item_count": 1, "revision_id": "rev-survey-jia"}
+  },
+  {
+    "action": "submit-route-revision",
+    "data": {
+      "revision_id": "rev-desk-jia",
+      "base_version": 1,
+      "submitted_by": "disp-lin",
+      "reason": "断网恢复后复核台回报甲队仍走北门",
+      "submitted_at": 1796680200,
+      "items": [
+        {
+          "record_id": "rec-desk-north",
+          "crew": "jia-team",
+          "change": "reroute",
+          "route_label": "北门",
+          "origin": "review-desk",
+          "signed_by": "shift-qian",
+          "signed_at": 1796680190,
+          "note": "复核台离线记录与北门基线一致",
+          "route": {
+            "edges": [
+              {"from": "depot", "to": "north-gate", "seconds": 20},
+              {"from": "north-gate", "to": "kitchen", "seconds": 60},
+              {"from": "kitchen", "to": "hall", "seconds": 40},
+              {"from": "hall", "to": "tower", "seconds": 50},
+              {"from": "kitchen", "to": "tower", "seconds": 160}
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {"status": "staged", "item_count": 1}
+  },
+  {
+    "action": "submit-route-revision",
+    "data": {
+      "revision_id": "rev-withdraw-bing",
+      "base_version": 1,
+      "submitted_by": "disp-lin",
+      "reason": "丙队餐车故障，调度提交撤下",
+      "items": [
+        {"record_id": "rec-withdraw-bing", "crew": "bing-team", "change": "withdraw",
+         "signed_by": "shift-sun", "note": "车辆故障当日无法出车"}
+      ]
+    },
+    "expect": {"status": "staged", "item_count": 1}
+  },
+  {
+    "action": "submit-route-revision",
+    "data": {
+      "revision_id": "rev-restore-bing",
+      "base_version": 1,
+      "submitted_by": "disp-lin",
+      "reason": "试图把已撤下的丙队重新加回",
+      "items": [
+        {"record_id": "rec-restore-bing", "crew": "bing-team", "change": "reroute",
+         "signed_by": "shift-sun",
+         "route": {"edges": [
+           {"from": "depot", "to": "north-gate", "seconds": 20},
+           {"from": "north-gate", "to": "kitchen", "seconds": 60},
+           {"from": "kitchen", "to": "hall", "seconds": 40},
+           {"from": "hall", "to": "tower", "seconds": 50},
+           {"from": "kitchen", "to": "tower", "seconds": 160}
+         ]}}
+      ]
+    },
+    "expect": {"status": "staged"}
+  },
+  {
+    "action": "publish-route-revision",
+    "data": {"revision_id": "rev-survey-jia", "at": 1796680300, "actor": "ops-zhao"},
+    "expect": {"release_version": 1, "revision_id": "rev-survey-jia", "already_published": false, "crew_count": 3}
+  },
+  {
+    "action": "current-route-network",
+    "data": {},
+    "expect": {"release_version": 1}
+  },
+  {
+    "action": "rerank-meal-routes",
+    "data": {
+      "plan_id": "gate-plan-east",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "pickups": [
+        {"code": "tray-01", "location": "kitchen", "start_at": 1796680550, "end_at": 1796681800}
+      ],
+      "deliveries": [
+        {"code": "hall-3f", "location": "hall", "start_at": 1796680750, "end_at": 1796681100,
+         "pickup": "tray-01", "priority": 4, "building": "hall"},
+        {"code": "tower-6a", "location": "tower", "start_at": 1796680800, "end_at": 1796681400,
+         "pickup": "tray-01", "priority": 5, "building": "tower"}
+      ],
+      "thermal_seconds": 420,
+      "minimum_served": 2
+    },
+    "expect": {"status": "recommendations", "version": 1, "route_release_version": 1}
+  },
+  {
+    "action": "publish-route-revision",
+    "data": {"revision_id": "rev-desk-jia", "expected_release": 1, "at": 1796680400, "actor": "ops-zhao"},
+    "expect": {"release_version": 2, "already_published": false}
+  },
+  {
+    "action": "crew-route-records",
+    "data": {"crew": "jia-team"},
+    "expect": {"crew": "jia-team", "active_release_version": 2, "current_record_id": "rec-desk-north"}
+  },
+  {
+    "action": "rerank-meal-routes",
+    "data": {
+      "plan_id": "gate-plan-north",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "pickups": [
+        {"code": "tray-01", "location": "kitchen", "start_at": 1796680550, "end_at": 1796681800}
+      ],
+      "deliveries": [
+        {"code": "hall-3f", "location": "hall", "start_at": 1796680750, "end_at": 1796681100,
+         "pickup": "tray-01", "priority": 4, "building": "hall"},
+        {"code": "tower-6a", "location": "tower", "start_at": 1796680800, "end_at": 1796681400,
+         "pickup": "tray-01", "priority": 5, "building": "tower"}
+      ],
+      "thermal_seconds": 420,
+      "minimum_served": 2
+    },
+    "expect": {"status": "recommendations", "route_release_version": 2}
+  },
+  {
+    "action": "publish-route-revision",
+    "data": {"revision_id": "rev-withdraw-bing", "expected_release": 2, "at": 1796680500, "actor": "ops-zhao"},
+    "expect": {"release_version": 3, "withdrawn_crews": ["bing-team"]}
+  },
+  {
+    "action": "current-route-network",
+    "data": {},
+    "expect": {"release_version": 3, "withdrawn_crews": ["bing-team"]}
+  },
+  {
+    "action": "publish-route-revision",
+    "data": {"revision_id": "rev-restore-bing", "expected_release": 3},
+    "error": 409
+  },
+  {
+    "action": "publish-route-revision",
+    "data": {"revision_id": "rev-survey-jia"},
+    "expect": {"release_version": 1, "already_published": true}
+  },
+  {
+    "action": "submit-route-revision",
+    "data": {
+      "revision_id": "rev-survey-jia",
+      "base_version": 1,
+      "submitted_by": "disp-lin",
+      "reason": "踏勘记下甲队改走东门，提交改线增量",
+      "submitted_at": 1796680100,
+      "items": [
+        {
+          "record_id": "rec-survey-east",
+          "crew": "jia-team",
+          "change": "reroute",
+          "route_label": "东门",
+          "origin": "field-survey",
+          "signed_by": "shift-zhao",
+          "signed_at": 1796680090,
+          "note": "东门路口通行已确认",
+          "route": {
+            "edges": [
+              {"from": "depot", "to": "east-gate", "seconds": 15},
+              {"from": "east-gate", "to": "kitchen", "seconds": 25},
+              {"from": "kitchen", "to": "hall", "seconds": 40},
+              {"from": "hall", "to": "tower", "seconds": 50},
+              {"from": "kitchen", "to": "tower", "seconds": 160}
+            ]
+          }
+        }
+      ]
+    },
+    "expect": {"status": "published", "idempotent": true}
+  },
+  {
+    "action": "route-revision-history",
+    "data": {},
+    "expect": {"active_release_version": 3, "release_count": 3}
+  },
+  {
+    "action": "crew-route-records",
+    "data": {"crew": "bing-team"},
+    "expect": {"active_release_version": 3, "current_record_id": "rec-withdraw-bing"}
+  },
+  {
+    "action": "open-meal-handoff",
+    "data": {"handoff": "gate-stale-review", "plan_id": "gate-plan-north", "option_id": "jia-team",
+             "actor": "op-lin", "at": 1796680120},
+    "expect": {"state": "review", "sequence": 1}
+  },
+  {
+    "action": "review-meal-handoff",
+    "data": {"handoff": "gate-stale-review", "expected_sequence": 1, "action": "approve",
+             "actor": "op-mira", "at": 1796680130, "note": "发布已到第三版，旧计划需重算"},
+    "error": 409
+  },
+  {
+    "action": "rerank-meal-routes",
+    "data": {
+      "plan_id": "gate-plan-final",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "pickups": [
+        {"code": "tray-01", "location": "kitchen", "start_at": 1796680550, "end_at": 1796681800}
+      ],
+      "deliveries": [
+        {"code": "hall-3f", "location": "hall", "start_at": 1796680750, "end_at": 1796681100,
+         "pickup": "tray-01", "priority": 4, "building": "hall"},
+        {"code": "tower-6a", "location": "tower", "start_at": 1796680800, "end_at": 1796681400,
+         "pickup": "tray-01", "priority": 5, "building": "tower"}
+      ],
+      "thermal_seconds": 420,
+      "minimum_served": 2
+    },
+    "expect": {"status": "recommendations", "route_release_version": 3}
+  },
+  {
+    "action": "open-meal-handoff",
+    "data": {"handoff": "gate-final-review", "plan_id": "gate-plan-final", "option_id": "jia-team",
+             "actor": "op-lin", "at": 1796680140},
+    "expect": {"state": "review"}
+  },
+  {
+    "action": "review-meal-handoff",
+    "data": {"handoff": "gate-final-review", "expected_sequence": 1, "action": "approve",
+             "actor": "op-mira", "at": 1796680150, "note": "按当前整版修订网络复核通过"},
+    "expect": {"state": "approved", "sequence": 2}
+  }
+]

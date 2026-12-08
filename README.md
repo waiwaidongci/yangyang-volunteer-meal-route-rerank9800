@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/revision-demo.sqlite3 demo --scenario fixtures/revision-demo.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3
@@ -43,6 +44,7 @@ service/             业务服务包
   snapshot_report.py  备份完整性、摘要与表行数
   domain/           持久化业务状态、约束和计算
     feeds.py           Compile source rows into immutable releases and activate them conditionally.
+    route_revisions.py  Signed per-crew route deltas; idempotent revisions materialised into whole releases.
     handoffs.py        Turn one live recommendation into a reviewed handoff, booking its claim atomically.
     meal_routes.py     Schedule hot meal pickups and flats using shortest paths and real delivery windows.
     operations.py      Track source-independent live facts, including timestamped corrections and removals.
@@ -62,5 +64,6 @@ Makefile             test、demo 和 run 快捷命令
 ## 操作资料
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
+- [增量路线修订（甲队东门/北门冲突复演）](docs/ROUTE_REVISIONS.md)
 - [端到端演示](docs/SCENARIO.md)
 - [备份与恢复](docs/OPERATIONS.md)

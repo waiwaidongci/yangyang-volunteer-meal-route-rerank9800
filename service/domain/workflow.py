@@ -1,5 +1,5 @@
 """Bind the online feed, facts, planning and review operations."""
-from . import feeds, handoffs, operations, planning
+from . import feeds, handoffs, operations, planning, route_revisions
 from . import meal_routes as rules
 
 
@@ -8,6 +8,7 @@ def configure(db):
     operations.configure(db)
     planning.configure(db)
     handoffs.configure(db)
+    route_revisions.configure(db)
 
 
 def stage(db, data):
@@ -48,6 +49,31 @@ ACTIONS = {
     "facts-at": operations.by_subject,
     "feed-fact-changes": operations.changes,
     "compare-live-facts": operations.reconcile,
+    "submit-route-revision": route_revisions.submit,
+    "submit-route-revisions": route_revisions.submit,
+    "stage-route-revision": route_revisions.submit,
+    "stage-route-revisions": route_revisions.submit,
+    "submit-route-changes": route_revisions.submit,
+    "record-route-revision": route_revisions.submit,
+    "publish-route-revision": route_revisions.publish,
+    "publish-route-revisions": route_revisions.publish,
+    "activate-route-revision": route_revisions.publish,
+    "publish-route-changes": route_revisions.publish,
+    "route-revision-history": route_revisions.history,
+    "route-revisions": route_revisions.history,
+    "list-route-revisions": route_revisions.history,
+    "inspect-route-revision": route_revisions.inspect,
+    "route-revision-detail": route_revisions.inspect,
+    "route-revision": route_revisions.inspect,
+    "current-route-network": route_revisions.current_network,
+    "current-route-networks": route_revisions.current_network,
+    "active-route-network": route_revisions.current_network,
+    "route-network": route_revisions.current_network,
+    "route-release-state": route_revisions.current_network,
+    "crew-route-records": route_revisions.crew_history,
+    "crew-route-history": route_revisions.crew_history,
+    "route-revision-records": route_revisions.crew_history,
+    "route-record-history": route_revisions.crew_history,
     **rules.ACTIONS,
 }
 

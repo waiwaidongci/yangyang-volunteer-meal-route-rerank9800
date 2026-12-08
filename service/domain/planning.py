@@ -3,7 +3,7 @@ import json
 
 from ..codec import encode, payload_hash
 from ..errors import ServiceError
-from . import feeds, operations
+from . import feeds, operations, route_revisions
 
 
 COMMON = ("plan_id", "known_at", "start_at", "end_at")
@@ -14,9 +14,14 @@ def configure(db):
         CREATE TABLE IF NOT EXISTS business_plans (
             plan_id TEXT PRIMARY KEY, version INTEGER NOT NULL REFERENCES feed_publications(version),
             digest TEXT NOT NULL, request TEXT NOT NULL, options TEXT NOT NULL, omissions TEXT NOT NULL,
-            known_at INTEGER NOT NULL, start_at INTEGER NOT NULL, end_at INTEGER NOT NULL
+            known_at INTEGER NOT NULL, start_at INTEGER NOT NULL, end_at INTEGER NOT NULL,
+            route_release_version INTEGER NOT NULL DEFAULT 0
         )
     """)
+    # Migrate databases created before incremental route revisions existed.
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(business_plans)")}
+    if "route_release_version" not in columns:
+        db.execute("ALTER TABLE business_plans ADD COLUMN route_release_version INTEGER NOT NULL DEFAULT 0")
 
 
 def claim(subject, start, end):
@@ -35,10 +40,13 @@ def conflicts(claims, booked):
 
 
 def evaluate(db, rules, request, known_at, start, end, bookings):
-    active = feeds.active(db)
-    rows = feeds.rows(db, active["feed"])
+    # One coherent catalog: either the active source publication or a single
+    # materialised route release.  Withdrawn crews are reported as omissions.
+    active, release, rows, withdrawn = route_revisions.effective_catalog(db)
     states = operations.snapshot(db, known_at, start)
     options, omissions = rules.propose(rows, request, states, start, end, bookings)
+    for crew, _record in withdrawn.items():
+        omissions.setdefault(crew, "route_withdrawn")
     identities = set()
     for item in options:
         identity = item["id"]
@@ -50,7 +58,7 @@ def evaluate(db, rules, request, known_at, start, end, bookings):
                 raise RuntimeError("Recommendation claim falls outside request window")
         if conflicts(item["claims"], bookings):
             raise RuntimeError("Candidate has a resource conflict")
-    return active, options, omissions
+    return active, release, options, omissions
 
 
 def get(db, plan_id):
@@ -65,7 +73,9 @@ def get(db, plan_id):
 
 def present(plan):
     options = json.loads(plan["options"])
-    return {"plan_id": plan["plan_id"], "version": plan["version"], "feed": plan["feed"], "known_at": plan["known_at"],
+    return {"plan_id": plan["plan_id"], "version": plan["version"], "feed": plan["feed"],
+            "route_release_version": plan["route_release_version"],
+            "known_at": plan["known_at"],
             "start_at": plan["start_at"], "end_at": plan["end_at"], "options": options,
             "omissions": json.loads(plan["omissions"]), "status": "recommendations" if options else "no_match"}
 
@@ -84,9 +94,14 @@ def make(db, data, rules, occupied):
         if previous["digest"] != checksum:
             raise ServiceError(409, "plan_conflict", "Use a different identifier for a new request")
         return present(get(db, identity))
-    active, options, omissions = evaluate(db, rules, query, known, start, end, occupied(db, start, end))
-    db.execute("INSERT INTO business_plans VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-               (identity, active["version"], checksum, encode(query), encode(options), encode(omissions), known, start, end))
+    active, release, options, omissions = evaluate(db, rules, query, known, start, end, occupied(db, start, end))
+    release_version = release["version"] if release else 0
+    db.execute("""
+        INSERT INTO business_plans(plan_id, version, digest, request, options, omissions, known_at,
+                                   start_at, end_at, route_release_version)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    """, (identity, active["version"], checksum, encode(query), encode(options), encode(omissions),
+           known, start, end, release_version))
     return present(get(db, identity))
 
 
@@ -112,12 +127,14 @@ def recheck(db, plan, option_id, at, rules, booked):
         raise ValueError("Review time cannot predate the recorded plan")
     if at > plan["start_at"]:
         return "window_started", source
+    if route_revisions.pointer_version(db) != plan["route_release_version"]:
+        return "route_release_changed", source
     if feeds.active(db)["version"] != plan["version"]:
         return "feed_changed", source
     if conflicts(source["claims"], booked):
         return "capacity_taken", source
     query = json.loads(plan["request"])
-    active, options, omissions = evaluate(db, rules, query, at, plan["start_at"], plan["end_at"], booked)
+    _active, _release, options, omissions = evaluate(db, rules, query, at, plan["start_at"], plan["end_at"], booked)
     refreshed = next((item for item in options if item["id"] == option_id), None)
     if refreshed is None:
         return "no_longer_recommended", source

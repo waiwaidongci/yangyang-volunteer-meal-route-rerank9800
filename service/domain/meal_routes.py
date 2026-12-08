@@ -181,6 +181,10 @@ def propose(rows, request, states, start, end, booked):
             continue
         payload = {"stop_times": stops, "served": sorted(delivered), "unserved": sorted(request["deliveries"].keys() - delivered),
                    "buildings": -key[2], "completed_at": key[3], "thermal_limit_seconds": request["thermal_seconds"]}
+        record = row.get("_record")
+        if record:
+            # Pin the exact incremental revision record this network came from.
+            payload["route_record"] = record
         option = planning.option(row["id"], -key[0], claims, payload, operations.referenced(states, [row["id"]]))
         found.append((key, option))
     found.sort(key=lambda item: (item[0], item[1]["id"]))
